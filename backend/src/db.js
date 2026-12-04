@@ -83,6 +83,12 @@ CREATE TABLE IF NOT EXISTS route_plans (
 );
 `);
 
+// Köhnə bazalar üçün miqrasiya: Google hesabı bağlantısı
+if (!db.prepare('PRAGMA table_info(users)').all().some(c => c.name === 'google_sub')) {
+  db.exec('ALTER TABLE users ADD COLUMN google_sub TEXT');
+}
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google ON users(google_sub) WHERE google_sub IS NOT NULL');
+
 function tx(fn) {
   db.exec('BEGIN');
   try { const r = fn(); db.exec('COMMIT'); return r; }

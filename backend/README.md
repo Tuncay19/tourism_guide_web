@@ -20,6 +20,24 @@ Backend `../frontend` qovluğunu da yayımlaya bilir, yəni yalnız backend-i qa
 - `CORS_ORIGINS`-i yalnız öz saytınızın ünvanı ilə məhdudlaşdırın
 - Real ödəniş şlüzü qoşun (aşağıya baxın)
 
+## Google ilə giriş
+Giriş/qeydiyyat pəncərəsində "Google ilə daxil ol" düyməsi var. Düymə yalnız `GOOGLE_CLIENT_ID` təyin olunanda görünür.
+
+1. https://console.cloud.google.com → layihənizi seçin → **APIs & Services → OAuth consent screen** doldurun.
+   Status "Testing"-dədirsə yalnız əlavə etdiyiniz *test istifadəçiləri* daxil ola bilər; hamı üçün "Publish app" edin.
+2. **Credentials → Create credentials → OAuth client ID → Web application.**
+   **Authorized JavaScript origins** bölməsinə əlavə edin: `http://localhost`, `http://localhost:5173`, `http://localhost:3000`
+   (localhost üçün Google həm portsuz, həm portlu ünvanı tələb edir). Sayt domen alanda onun `https://...` ünvanını da əlavə edin.
+   "Authorized redirect URIs" lazım deyil.
+3. `backend/.env` faylına yazın: `GOOGLE_CLIENT_ID=...apps.googleusercontent.com` və backend-i yenidən başladın.
+4. **Client secret bu axında istifadə olunmur**, heç yerə yazmaq lazım deyil və frontend-ə və git-ə heç vaxt düşməməlidir.
+
+Necə işləyir: brauzer Google-dan ID token alır → `POST /api/auth/google` → backend token-i Google-un açıq açarları ilə yoxlayır
+(imza, `aud`=Client ID, müddət, təsdiqlənmiş e-poçt) → hesab tapılır/yaradılır və sayt tokeni qaytarılır.
+- Eyni e-poçtla parol hesabı varsa, ona bağlanır (təkrar hesab yaranmır).
+- Google hesabı parol ilə girişə açıq deyil.
+- Mobil tətbiq üçün Android/iOS Client ID-lərini vergüllə `GOOGLE_CLIENT_ID`-yə əlavə edin (birincisi saytda istifadə olunur); eyni endpoint işləyəcək.
+
 ## Struktur
 ```
 server.js                 giriş nöqtəsi
@@ -27,6 +45,7 @@ src/app.js                HTTP server, marşrutlama, statik fayllar
 src/config.js             .env oxuyur
 src/db.js                 SQLite sxemi
 src/auth.js               parol (scrypt), JWT, middleware
+src/google.js             Google ID token yoxlaması
 src/places.js             məkan modeli, validasiya, axtarış
 src/routes/               places, auth, sos, subscriptions, ai, support, admin
 src/services/routePlanner.js   Sİ marşrut məntiqi
@@ -44,6 +63,7 @@ test/                     API testləri
 | Axtarış (diakritiksiz: "susa" → Şuşa) | `GET /api/places?q=` |
 | Qeydiyyat / giriş / çıxış | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
 | Dil və tema hesabda saxlanır | `PATCH /api/auth/preferences` |
+| Google ilə giriş | `GET /api/auth/config`, `POST /api/auth/google` |
 | Hesabı sil | `DELETE /api/auth/me` |
 | SOS | `POST /api/sos` |
 | Abunəlik | `GET /api/plans`, `POST /api/subscription`, `GET/DELETE /api/subscription` |

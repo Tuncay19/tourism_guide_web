@@ -51,6 +51,9 @@ module.exports = {
   seedDir: path.join(ROOT, 'seed'),
   corsOrigins: (env.CORS_ORIGINS || '*').split(',').map(s => s.trim()).filter(Boolean),
   trustProxy: env.TRUST_PROXY === 'true',
+  // Google ilə giriş: bir və ya bir neçə OAuth Client ID (vergüllə). Boşdursa Google düyməsi görünmür.
+  googleClientIds: (env.GOOGLE_CLIENT_ID || '').split(',').map(s => s.trim()).filter(Boolean),
+  authRateMax: Number(env.AUTH_RATE_MAX) || 20, // giriş/qeydiyyat: dəqiqədə IP başına icazə verilən sorğu
   adminEmail: (env.ADMIN_EMAIL || '').trim().toLowerCase(),
   adminPassword: env.ADMIN_PASSWORD || '',
   paymentMode: env.PAYMENT_MODE || 'demo',

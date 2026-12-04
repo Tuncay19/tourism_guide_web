@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -283,6 +284,14 @@
       </div>
       <p id="authError" style="color:#ef4444; font-size:13px; min-height:18px; margin-bottom:8px;"></p>
       <button class="btn-action-lg btn-green" style="width:100%;" id="authSubmit" onclick="submitAuth()"></button>
+      <div id="googleAuthBox" style="display:none;">
+        <div style="display:flex; align-items:center; gap:10px; margin:14px 0; color:var(--text-sub); font-size:12px;">
+          <span style="flex:1; height:1px; background:var(--border-color);"></span>
+          <span data-i18n="auth_or">və ya</span>
+          <span style="flex:1; height:1px; background:var(--border-color);"></span>
+        </div>
+        <div id="googleBtn" style="display:flex; justify-content:center; min-height:44px;"></div>
+      </div>
       <p class="auth-switch"><span id="authSwitchText"></span> <a id="authSwitchLink" onclick="toggleAuthMode()"></a></p>
       <button class="btn-action-lg btn-outline" style="width:100%; margin-top:10px;" onclick="closeAuthModal()" data-i18n="btn_close">Bağla</button>
     </div>

@@ -12,6 +12,8 @@ let detailReturnPage = 'p1_home';
 let profileReturnPage = 'p1_home';
 let sosInterval = null;
 let selectedPlan = 'premium';
+let googleClientId = null;
+let googleReady = false;
 let homeData = null;
 let currentList = { items: null, title: '' };   // açıq kateqoriya/axtarış siyahısı
 let currentDetail = null;
@@ -35,7 +37,7 @@ const translations = {
     ph_search: "Axtarış edin...", search_results: "Axtarış nəticələri", no_places: "Bu kateqoriyada hələ ki məkan əlavə edilməyib.", no_results: "Heç nə tapılmadı.", loading: "Yüklənir...",
     err_network: "Serverlə əlaqə qurulmadı. İnterneti yoxlayıb yenidən cəhd edin.", err_generic: "Xəta baş verdi. Bir az sonra yenidən cəhd edin.", err_rate: "Çox sayda sorğu göndərildi, bir az gözləyin.",
     auth_name: "Ad və soyad", auth_email: "E-poçt", auth_password: "Parol", auth_no_account: "Hesabın yoxdur?", auth_have_account: "Artıq hesabın var?", auth_err_fields: "Bütün xanaları doldurun.", auth_err_email: "E-poçt ünvanı düzgün deyil.", auth_err_pass: "Parol ən azı 6 simvol olmalıdır.", auth_err_noacc: "Bu e-poçt ilə hesab tapılmadı. Əvvəlcə qeydiyyatdan keçin.",
-    auth_err_invalid: "E-poçt və ya parol yanlışdır.", auth_err_taken: "Bu e-poçt artıq qeydiyyatdan keçib.",
+    auth_err_invalid: "E-poçt və ya parol yanlışdır.", auth_or: "və ya", auth_err_google: "Google ilə giriş alınmadı. Yenidən cəhd edin.", auth_err_taken: "Bu e-poçt artıq qeydiyyatdan keçib.",
     btn_login: "Daxil ol", btn_register: "Qeydiyyat keç", btn_back: "← Geri",
     btn_services: "Menyu / Xidmətlər", btn_contact: "Əlaqə Nömrəsi",
     ai_title: "🤖 Sİ Marşrut Planlayıcı", lbl_from: "Hardan:", lbl_to: "Haraya:",
@@ -73,7 +75,7 @@ const translations = {
     ph_search: "Search...", search_results: "Search results", no_places: "No places have been added to this category yet.", no_results: "Nothing found.", loading: "Loading...",
     err_network: "Could not reach the server. Check your connection and try again.", err_generic: "Something went wrong. Please try again later.", err_rate: "Too many requests, please wait a moment.",
     auth_name: "Full name", auth_email: "E-mail", auth_password: "Password", auth_no_account: "Don't have an account?", auth_have_account: "Already have an account?", auth_err_fields: "Please fill in all fields.", auth_err_email: "The e-mail address is not valid.", auth_err_pass: "The password must be at least 6 characters.", auth_err_noacc: "No account found with this e-mail. Please register first.",
-    auth_err_invalid: "E-mail or password is incorrect.", auth_err_taken: "This e-mail is already registered.",
+    auth_err_invalid: "E-mail or password is incorrect.", auth_or: "or", auth_err_google: "Google sign-in failed. Please try again.", auth_err_taken: "This e-mail is already registered.",
     btn_login: "Log In", btn_register: "Register", btn_back: "← Back",
     btn_services: "Menu / Services", btn_contact: "Contact Number",
     ai_title: "🤖 AI Route Planner", lbl_from: "From:", lbl_to: "To:",
@@ -111,7 +113,7 @@ const translations = {
     ph_search: "Поиск...", search_results: "Результаты поиска", no_places: "В этой категории пока нет мест.", no_results: "Ничего не найдено.", loading: "Загрузка...",
     err_network: "Нет связи с сервером. Проверьте соединение и повторите попытку.", err_generic: "Произошла ошибка. Повторите попытку позже.", err_rate: "Слишком много запросов, подождите.",
     auth_name: "Имя и фамилия", auth_email: "Эл. почта", auth_password: "Пароль", auth_no_account: "Нет аккаунта?", auth_have_account: "Уже есть аккаунт?", auth_err_fields: "Заполните все поля.", auth_err_email: "Неверный адрес эл. почты.", auth_err_pass: "Пароль должен содержать не менее 6 символов.", auth_err_noacc: "Аккаунт с этой почтой не найден. Сначала зарегистрируйтесь.",
-    auth_err_invalid: "Неверная почта или пароль.", auth_err_taken: "Эта почта уже зарегистрирована.",
+    auth_err_invalid: "Неверная почта или пароль.", auth_or: "или", auth_err_google: "Не удалось войти через Google. Повторите попытку.", auth_err_taken: "Эта почта уже зарегистрирована.",
     btn_login: "Войти", btn_register: "Регистрация", btn_back: "← Назад",
     btn_services: "Меню / Услуги", btn_contact: "Контактный номер",
     ai_title: "🤖 ИИ Планировщик маршрута", lbl_from: "Откуда:", lbl_to: "Куда:",
@@ -157,7 +159,8 @@ function load(k) { try { return localStorage.getItem(k); } catch (e) { return nu
 function errMsg(e) {
   const map = {
     NETWORK: 'err_network', INVALID_CREDENTIALS: 'auth_err_invalid', EMAIL_TAKEN: 'auth_err_taken', INVALID_EMAIL: 'auth_err_email',
-    WEAK_PASSWORD: 'auth_err_pass', RATE_LIMITED: 'err_rate', PAYMENT_NOT_CONFIGURED: 'sub_pay_unavailable'
+    WEAK_PASSWORD: 'auth_err_pass', RATE_LIMITED: 'err_rate', PAYMENT_NOT_CONFIGURED: 'sub_pay_unavailable',
+    INVALID_GOOGLE_TOKEN: 'auth_err_google', GOOGLE_UNAVAILABLE: 'auth_err_google', GOOGLE_NOT_CONFIGURED: 'auth_err_google'
   };
   return t((e && map[e.code]) || 'err_generic');
 }
@@ -182,7 +185,7 @@ async function init() {
   renderProfile();
   syncLangUI();
   applyLanguage(currentLang);
-  await Promise.all([loadHome(), restoreSession()]);
+  await Promise.all([loadHome(), restoreSession(), initGoogle()]);
 }
 
 async function loadHome() {
@@ -385,8 +388,9 @@ function setAuthMode(mode) {
   el('authSwitchText').innerText = reg ? t('auth_have_account') : t('auth_no_account');
   el('authSwitchLink').innerText = reg ? t('btn_login') : t('btn_register');
   el('authError').innerText = '';
+  renderGoogleButton();
 }
-function openAuthModal(mode) { setAuthMode(mode || 'register'); el('authModal').classList.add('active'); }
+function openAuthModal(mode) { setAuthMode(mode || 'register'); el('authModal').classList.add('active'); renderGoogleButton(); }
 function closeAuthModal() { el('authModal').classList.remove('active'); el('authPass').value = ''; }
 function toggleAuthMode() { setAuthMode(authMode === 'register' ? 'login' : 'register'); }
 
@@ -410,6 +414,47 @@ async function submitAuth() {
     setUser(res.user, res.subscription, authMode === 'login');
   } catch (e) { err(errMsg(e)); }
   finally { btn.disabled = false; }
+}
+
+// ===================== GOOGLE İLƏ GİRİŞ =====================
+// Backend Client ID-ni /api/auth/config ilə verir. Düymə Google-un öz skripti (accounts.google.com/gsi/client) ilə çəkilir.
+async function initGoogle() {
+  try { googleClientId = (await api.get('/api/auth/config')).googleClientId; } catch (e) { return; }
+  if (!googleClientId) return;
+  const start = () => {
+    if (!window.google || !google.accounts || !google.accounts.id) return false;
+    google.accounts.id.initialize({ client_id: googleClientId, callback: onGoogleCredential, auto_select: false });
+    googleReady = true;
+    if (el('authModal').classList.contains('active')) renderGoogleButton();
+    return true;
+  };
+  if (!start()) { let tries = 0; const timer = setInterval(() => { if (start() || ++tries > 40) clearInterval(timer); }, 250); }
+}
+
+function renderGoogleButton() {
+  const box = el('googleAuthBox');
+  if (!googleClientId || !googleReady) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const target = el('googleBtn');
+  target.innerHTML = '';
+  google.accounts.id.renderButton(target, {
+    type: 'standard', shape: 'rectangular', size: 'large', width: 280,
+    theme: document.body.classList.contains('dark-theme') ? 'filled_black' : 'outline',
+    text: authMode === 'register' ? 'signup_with' : 'signin_with',
+    locale: { AZ: 'az', ENG: 'en', RU: 'ru' }[currentLang]
+  });
+}
+
+async function onGoogleCredential(resp) {
+  try {
+    const res = await api.post('/api/auth/google', {
+      credential: resp.credential, lang: currentLang,
+      theme: document.body.classList.contains('dark-theme') ? 'dark' : 'light'
+    });
+    api.setToken(res.token);
+    closeAuthModal();
+    setUser(res.user, res.subscription, !res.created); // mövcud hesabın dil/temasını götür, yeni hesabda cari seçim qalır
+  } catch (e) { el('authError').innerText = errMsg(e); }
 }
 
 function logoutUser() {

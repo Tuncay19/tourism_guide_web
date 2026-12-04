@@ -16,7 +16,7 @@ const MIME = {
 function buildRouter() {
   const r = new Router();
   const limits = {
-    auth: rateLimit({ name: 'auth', windowMs: 60_000, max: 20 }),
+    auth: rateLimit({ name: 'auth', windowMs: 60_000, max: config.authRateMax }),
     sos: rateLimit({ name: 'sos', windowMs: 60_000, max: 10 }),
     ai: rateLimit({ name: 'ai', windowMs: 60_000, max: 20 }),
     support: rateLimit({ name: 'support', windowMs: 60_000, max: 20 })

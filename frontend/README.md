@@ -31,6 +31,9 @@ serve.js          development üçün statik server (.env oxuyur)
 `js/app.js`-in başındakı `translations` obyektində `AZ`, `ENG`, `RU` bölmələrinə eyni açarı əlavə edin,
 HTML-də elementə `data-i18n="açar"` yazın.
 
+## Google ilə giriş
+Düymə `index.html`-də Google-un skripti ilə çəkilir (`js/app.js` → `initGoogle`). Client ID backend-dən (`/api/auth/config`) gəlir, frontend-də heç nə yazmaq lazım deyil. Qurulum: `../backend/README.md`.
+
 ## Şəkillər
 Məkan şəkilləri `images/` qovluğundadır. Şəkli olmayan məkanlar üçün `images/placeholder.svg` göstərilir.
 Hansı şəkil fayllarının çatışmadığını `../backend/data/missing-images.txt` göstərir.
