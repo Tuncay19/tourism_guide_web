@@ -35,7 +35,9 @@ function seed({ reset = false } = {}) {
 
   const data = loadLegacyData();
   const missing = new Set();
-  const exists = p => p && fs.existsSync(path.join(config.publicDir, p));
+  // Frontend qovluğu yoxdursa (yalnız API yerləşdirilibsə) şəkil yoxlaması edilmir
+  const hasFrontend = fs.existsSync(config.frontendDir);
+  const exists = p => p && (!hasFrontend || fs.existsSync(path.join(config.frontendDir, p)));
   let sort = 0, inserted = 0;
 
   tx(() => {

@@ -1,0 +1,8 @@
+{
+  "name": "azturizm-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AzTurizm Guide - veb sayt (statik frontend)",
+  "scripts": { "start": "node serve.js" },
+  "engines": { "node": ">=18" }
+}

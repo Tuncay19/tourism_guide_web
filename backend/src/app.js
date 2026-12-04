@@ -50,8 +50,14 @@ function serveStatic(req, res, pathname) {
   let rel;
   try { rel = decodeURIComponent(pathname); } catch { return sendJson(res, 400, { error: { code: 'BAD_PATH', message: 'Bad path' } }); }
   if (rel === '/' || rel === '') rel = '/index.html';
-  const file = path.normalize(path.join(config.publicDir, rel));
-  if (!file.startsWith(config.publicDir + path.sep)) return sendJson(res, 403, { error: { code: 'FORBIDDEN', message: 'Forbidden' } });
+  // Backend frontend-i özü yayımlayanda API ünvanı həmişə eyni serverdir
+  if (rel === '/js/config.js') {
+    const body = "window.AZTURIZM_API_BASE = '';\n";
+    res.writeHead(200, { 'Content-Type': MIME['.js'], 'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-cache' });
+    return res.end(req.method === 'HEAD' ? undefined : body);
+  }
+  const file = path.normalize(path.join(config.frontendDir, rel));
+  if (!file.startsWith(config.frontendDir + path.sep)) return sendJson(res, 403, { error: { code: 'FORBIDDEN', message: 'Forbidden' } });
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return sendJson(res, 404, { error: { code: 'NOT_FOUND', message: 'Not found' } });
     const ext = path.extname(file).toLowerCase();

@@ -1,16 +1,14 @@
 {
-  "name": "azturizm-backend",
+  "name": "az-tourism-guide",
   "version": "1.0.0",
   "private": true,
-  "description": "AzTurizm Guide - Qarabağ (Xankəndi, Şuşa) turizm platforması: REST API + veb sayt",
-  "main": "server.js",
-  "engines": {
-    "node": ">=22.13.0"
-  },
+  "description": "AzTurizm Guide: Qarabağ (Xankəndi, Şuşa) turizm platforması",
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server.js",
-    "dev": "node --watch --disable-warning=ExperimentalWarning server.js",
-    "seed": "node --disable-warning=ExperimentalWarning src/seed.js --reset",
-    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\""
-  }
+    "start": "node scripts/dev.js",
+    "backend": "npm start --prefix backend",
+    "frontend": "npm start --prefix frontend",
+    "seed": "npm run seed --prefix backend",
+    "test": "npm test --prefix backend"
+  },
+  "engines": { "node": ">=22.13.0" }
 }

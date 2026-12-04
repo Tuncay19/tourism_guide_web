@@ -46,7 +46,8 @@ module.exports = {
   jwtSecret: resolveSecret(),
   tokenTtlSec: 7 * 24 * 3600,
   dbPath: dbPath === ':memory:' ? dbPath : path.resolve(ROOT, dbPath),
-  publicDir: path.join(ROOT, 'public'),
+  // Frontend qovluğu (backend onu da yayımlaya bilər, tək serverlə işləmək üçün). Yoxdursa yalnız API işləyir.
+  frontendDir: path.resolve(ROOT, env.FRONTEND_DIR || path.join('..', 'frontend')),
   seedDir: path.join(ROOT, 'seed'),
   corsOrigins: (env.CORS_ORIGINS || '*').split(',').map(s => s.trim()).filter(Boolean),
   trustProxy: env.TRUST_PROXY === 'true',

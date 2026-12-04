@@ -210,6 +210,7 @@ test('static: index, images with spaces, traversal blocked, CORS preflight', asy
   assert.equal(idx.status, 200);
   assert.match(await idx.text(), /AzTurizm/);
   assert.equal((await fetch(base + '/js/app.js')).status, 200);
+  assert.match(await (await fetch(base + '/js/config.js')).text(), /AZTURIZM_API_BASE = ''/);
   assert.equal((await fetch(base + '/images/placeholder.svg')).status, 200);
   assert.equal((await fetch(base + '/images/zefer-parki%20copy.jpg')).status, 200);
   assert.equal((await fetch(base + '/..%2f..%2fsrc/config.js')).status >= 400, true);
