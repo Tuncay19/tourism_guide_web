@@ -74,6 +74,22 @@ CREATE TABLE IF NOT EXISTS support_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_support_thread ON support_messages(thread_id, id);
 
+CREATE TABLE IF NOT EXISTS support_thread_meta (
+  thread_id TEXT PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'open',
+  updated_at TEXT NOT NULL DEFAULT (${NOW})
+);
+
+CREATE TABLE IF NOT EXISTS admin_audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  admin_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL,
+  target TEXT,
+  details TEXT,
+  created_at TEXT NOT NULL DEFAULT (${NOW})
+);
+CREATE INDEX IF NOT EXISTS idx_audit_id ON admin_audit(id DESC);
+
 CREATE TABLE IF NOT EXISTS route_plans (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -86,6 +102,9 @@ CREATE TABLE IF NOT EXISTS route_plans (
 // Köhnə bazalar üçün miqrasiya: Google hesabı bağlantısı
 if (!db.prepare('PRAGMA table_info(users)').all().some(c => c.name === 'google_sub')) {
   db.exec('ALTER TABLE users ADD COLUMN google_sub TEXT');
+}
+if (!db.prepare('PRAGMA table_info(users)').all().some(c => c.name === 'disabled')) {
+  db.exec('ALTER TABLE users ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0'); // admin hesabı blokladıqda 1
 }
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google ON users(google_sub) WHERE google_sub IS NOT NULL');
 

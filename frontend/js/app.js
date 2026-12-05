@@ -37,7 +37,7 @@ const translations = {
     ph_search: "Axtarış edin...", search_results: "Axtarış nəticələri", no_places: "Bu kateqoriyada hələ ki məkan əlavə edilməyib.", no_results: "Heç nə tapılmadı.", loading: "Yüklənir...",
     err_network: "Serverlə əlaqə qurulmadı. İnterneti yoxlayıb yenidən cəhd edin.", err_generic: "Xəta baş verdi. Bir az sonra yenidən cəhd edin.", err_rate: "Çox sayda sorğu göndərildi, bir az gözləyin.",
     auth_name: "Ad və soyad", auth_email: "E-poçt", auth_password: "Parol", auth_no_account: "Hesabın yoxdur?", auth_have_account: "Artıq hesabın var?", auth_err_fields: "Bütün xanaları doldurun.", auth_err_email: "E-poçt ünvanı düzgün deyil.", auth_err_pass: "Parol ən azı 6 simvol olmalıdır.", auth_err_noacc: "Bu e-poçt ilə hesab tapılmadı. Əvvəlcə qeydiyyatdan keçin.",
-    auth_err_invalid: "E-poçt və ya parol yanlışdır.", auth_or: "və ya", auth_err_google: "Google ilə giriş alınmadı. Yenidən cəhd edin.", auth_err_taken: "Bu e-poçt artıq qeydiyyatdan keçib.",
+    auth_err_invalid: "E-poçt və ya parol yanlışdır.", auth_or: "və ya", auth_err_google: "Google ilə giriş alınmadı. Yenidən cəhd edin.", auth_err_disabled: "Bu hesab bloklanıb. Dəstək ilə əlaqə saxlayın.", auth_err_taken: "Bu e-poçt artıq qeydiyyatdan keçib.",
     btn_login: "Daxil ol", btn_register: "Qeydiyyat keç", btn_back: "← Geri",
     btn_services: "Menyu / Xidmətlər", btn_contact: "Əlaqə Nömrəsi",
     ai_title: "🤖 Sİ Marşrut Planlayıcı", lbl_from: "Hardan:", lbl_to: "Haraya:",
@@ -75,7 +75,7 @@ const translations = {
     ph_search: "Search...", search_results: "Search results", no_places: "No places have been added to this category yet.", no_results: "Nothing found.", loading: "Loading...",
     err_network: "Could not reach the server. Check your connection and try again.", err_generic: "Something went wrong. Please try again later.", err_rate: "Too many requests, please wait a moment.",
     auth_name: "Full name", auth_email: "E-mail", auth_password: "Password", auth_no_account: "Don't have an account?", auth_have_account: "Already have an account?", auth_err_fields: "Please fill in all fields.", auth_err_email: "The e-mail address is not valid.", auth_err_pass: "The password must be at least 6 characters.", auth_err_noacc: "No account found with this e-mail. Please register first.",
-    auth_err_invalid: "E-mail or password is incorrect.", auth_or: "or", auth_err_google: "Google sign-in failed. Please try again.", auth_err_taken: "This e-mail is already registered.",
+    auth_err_invalid: "E-mail or password is incorrect.", auth_or: "or", auth_err_google: "Google sign-in failed. Please try again.", auth_err_disabled: "This account has been blocked. Please contact support.", auth_err_taken: "This e-mail is already registered.",
     btn_login: "Log In", btn_register: "Register", btn_back: "← Back",
     btn_services: "Menu / Services", btn_contact: "Contact Number",
     ai_title: "🤖 AI Route Planner", lbl_from: "From:", lbl_to: "To:",
@@ -113,7 +113,7 @@ const translations = {
     ph_search: "Поиск...", search_results: "Результаты поиска", no_places: "В этой категории пока нет мест.", no_results: "Ничего не найдено.", loading: "Загрузка...",
     err_network: "Нет связи с сервером. Проверьте соединение и повторите попытку.", err_generic: "Произошла ошибка. Повторите попытку позже.", err_rate: "Слишком много запросов, подождите.",
     auth_name: "Имя и фамилия", auth_email: "Эл. почта", auth_password: "Пароль", auth_no_account: "Нет аккаунта?", auth_have_account: "Уже есть аккаунт?", auth_err_fields: "Заполните все поля.", auth_err_email: "Неверный адрес эл. почты.", auth_err_pass: "Пароль должен содержать не менее 6 символов.", auth_err_noacc: "Аккаунт с этой почтой не найден. Сначала зарегистрируйтесь.",
-    auth_err_invalid: "Неверная почта или пароль.", auth_or: "или", auth_err_google: "Не удалось войти через Google. Повторите попытку.", auth_err_taken: "Эта почта уже зарегистрирована.",
+    auth_err_invalid: "Неверная почта или пароль.", auth_or: "или", auth_err_google: "Не удалось войти через Google. Повторите попытку.", auth_err_disabled: "Этот аккаунт заблокирован. Свяжитесь с поддержкой.", auth_err_taken: "Эта почта уже зарегистрирована.",
     btn_login: "Войти", btn_register: "Регистрация", btn_back: "← Назад",
     btn_services: "Меню / Услуги", btn_contact: "Контактный номер",
     ai_title: "🤖 ИИ Планировщик маршрута", lbl_from: "Откуда:", lbl_to: "Куда:",
@@ -160,7 +160,7 @@ function errMsg(e) {
   const map = {
     NETWORK: 'err_network', INVALID_CREDENTIALS: 'auth_err_invalid', EMAIL_TAKEN: 'auth_err_taken', INVALID_EMAIL: 'auth_err_email',
     WEAK_PASSWORD: 'auth_err_pass', RATE_LIMITED: 'err_rate', PAYMENT_NOT_CONFIGURED: 'sub_pay_unavailable',
-    INVALID_GOOGLE_TOKEN: 'auth_err_google', GOOGLE_UNAVAILABLE: 'auth_err_google', GOOGLE_NOT_CONFIGURED: 'auth_err_google'
+    ACCOUNT_DISABLED: 'auth_err_disabled', INVALID_GOOGLE_TOKEN: 'auth_err_google', GOOGLE_UNAVAILABLE: 'auth_err_google', GOOGLE_NOT_CONFIGURED: 'auth_err_google'
   };
   return t((e && map[e.code]) || 'err_generic');
 }

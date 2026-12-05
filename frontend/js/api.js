@@ -33,7 +33,7 @@
       return res.json().catch(function () { return null; }).then(function (data) {
         if (!res.ok) {
           var e = (data && data.error) || {};
-          if (res.status === 401 && e.code === 'INVALID_TOKEN') setToken(null); // köhnəlmiş sessiya
+          if ((res.status === 401 && e.code === 'INVALID_TOKEN') || e.code === 'ACCOUNT_DISABLED') setToken(null); // köhnəlmiş/bloklanmış sessiya
           throw new ApiError(res.status, e.code || 'ERROR', e.message || res.statusText, e.details);
         }
         return data;

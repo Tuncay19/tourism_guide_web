@@ -56,6 +56,7 @@ async function optionalAuth(ctx) {
   if (!p) throw new HttpError(401, 'INVALID_TOKEN', 'Invalid or expired token');
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(p.sub);
   if (!user) throw new HttpError(401, 'INVALID_TOKEN', 'Account no longer exists');
+  if (user.disabled) throw new HttpError(403, 'ACCOUNT_DISABLED', 'This account has been disabled');
   ctx.user = user;
 }
 async function requireAuth(ctx) {

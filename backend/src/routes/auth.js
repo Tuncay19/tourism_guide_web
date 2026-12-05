@@ -37,6 +37,7 @@ module.exports = (r, { limits }) => {
     const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
     const ok = user ? await A.verifyPassword(password, user.password_hash) : (await A.burnTime(password), false);
     if (!ok) throw new HttpError(401, 'INVALID_CREDENTIALS', 'E-mail or password is incorrect');
+    if (user.disabled) throw new HttpError(403, 'ACCOUNT_DISABLED', 'This account has been disabled'); // yalnız parol düzgün olduqda bildirilir
     return { token: A.signToken(user), user: A.publicUser(user), subscription: A.activeSubscription(user.id) };
   });
 
@@ -64,6 +65,7 @@ module.exports = (r, { limits }) => {
       }
       user = db.prepare('SELECT * FROM users WHERE google_sub = ?').get(g.sub);
     }
+    if (user.disabled) throw new HttpError(403, 'ACCOUNT_DISABLED', 'This account has been disabled');
     return { token: A.signToken(user), user: A.publicUser(user), subscription: A.activeSubscription(user.id), created };
   });
 

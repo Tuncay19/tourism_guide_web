@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const config = require('./config');
-const { HttpError, Router, readBody, clientIp, rateLimit } = require('./http');
+const { HttpError, Router, readBody, readRaw, clientIp, rateLimit } = require('./http');
 const { ensureAdmin } = require('./auth');
 const { seed } = require('./seed');
 
@@ -21,7 +21,7 @@ function buildRouter() {
     ai: rateLimit({ name: 'ai', windowMs: 60_000, max: 20 }),
     support: rateLimit({ name: 'support', windowMs: 60_000, max: 20 })
   };
-  for (const m of ['places', 'auth', 'sos', 'subscriptions', 'ai', 'support', 'admin']) require(`./routes/${m}`)(r, { limits });
+  for (const m of ['places', 'auth', 'sos', 'subscriptions', 'ai', 'support', 'admin/index']) require(`./routes/${m}`)(r, { limits });
   r.get('/api/health', () => ({ status: 'ok', time: new Date().toISOString() }));
   return r;
 }
@@ -89,7 +89,10 @@ async function createApp() {
       const { route, params, pathMatched } = router.match(req.method, url.pathname);
       if (!route) throw pathMatched ? new HttpError(405, 'METHOD_NOT_ALLOWED', 'Method not allowed') : new HttpError(404, 'NOT_FOUND', 'Endpoint not found');
       const ctx = { req, res, params, query: Object.fromEntries(url.searchParams), body: {}, user: null, ip: clientIp(req, config.trustProxy) };
-      if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) ctx.body = await readBody(req);
+      if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+        if (String(req.headers['content-type'] || '').startsWith('image/')) ctx.raw = await readRaw(req, config.maxUploadBytes);
+        else ctx.body = await readBody(req);
+      }
       for (const mw of route.mw) await mw(ctx);
       const result = await route.handler(ctx);
       if (result === undefined) return sendJson(res, 204);

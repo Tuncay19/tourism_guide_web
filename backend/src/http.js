@@ -52,6 +52,17 @@ async function readBody(req, limit = 1024 * 1024) {
   catch { throw bad('INVALID_JSON', 'Request body must be valid JSON'); }
 }
 
+// Şəkil yükləmə üçün: JSON deyil, xam bayt (Content-Type: image/*)
+async function readRaw(req, limit) {
+  const chunks = []; let size = 0;
+  for await (const c of req) {
+    size += c.length;
+    if (size > limit) throw new HttpError(413, 'PAYLOAD_TOO_LARGE', `File too large (max ${Math.floor(limit / 1048576)} MB)`);
+    chunks.push(c);
+  }
+  return Buffer.concat(chunks);
+}
+
 function clientIp(req, trustProxy) {
   if (trustProxy) {
     const xf = req.headers['x-forwarded-for'];
@@ -76,4 +87,4 @@ function rateLimit({ name, windowMs, max }) {
   };
 }
 
-module.exports = { HttpError, bad, Router, created, noContent, readBody, clientIp, rateLimit };
+module.exports = { HttpError, bad, Router, created, noContent, readBody, readRaw, clientIp, rateLimit };

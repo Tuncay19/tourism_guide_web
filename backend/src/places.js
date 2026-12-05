@@ -42,9 +42,10 @@ function localize(p, lang) {
   return { ...p, name: pick(p.name), short: pick(p.short), desc: pick(p.desc) };
 }
 
-function listPlaces({ category, city, q, featured, includeInactive = false, limit = 200, offset = 0 } = {}) {
+function listPlaces({ category, city, q, featured, active, includeInactive = false, limit = 200, offset = 0 } = {}) {
   const where = []; const params = [];
   if (!includeInactive) where.push('active = 1');
+  else if (active !== undefined) { where.push('active = ?'); params.push(active ? 1 : 0); }
   if (category) { where.push('category = ?'); params.push(category); }
   if (city) { where.push('city = ?'); params.push(city); }
   if (featured) where.push('featured = 1');

@@ -31,6 +31,8 @@ module.exports = (r, { limits }) => {
     if (!text || text.length > 2000) throw bad('VALIDATION', 'text must be 1-2000 characters');
     const ins = db.prepare('INSERT INTO support_messages (thread_id, sender, text) VALUES (?,?,?)');
     const userMsg = ins.run(thread, 'user', text).lastInsertRowid;
+    // Bağlanmış söhbətə yeni mesaj gələndə admin üçün yenidən "açıq" olur
+    db.prepare("INSERT INTO support_thread_meta (thread_id, status) VALUES (?, 'open') ON CONFLICT(thread_id) DO UPDATE SET status = 'open', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')").run(thread);
     // İlk mesajdan sonra avtomatik cavab; operator cavabı /api/admin/support vasitəsilə gəlir
     const first = db.prepare("SELECT COUNT(*) n FROM support_messages WHERE thread_id = ? AND sender = 'user'").get(thread).n === 1;
     const items = [db.prepare('SELECT * FROM support_messages WHERE id = ?').get(userMsg)];

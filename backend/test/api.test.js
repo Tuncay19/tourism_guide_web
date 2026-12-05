@@ -172,7 +172,7 @@ test('admin: authorization and places CRUD', async () => {
   const admin = (await call('POST', '/api/auth/login', { body: { email: 'admin@test.az', password: 'adminpass123' } })).data;
   const T = admin.token;
   const stats = await call('GET', '/api/admin/stats', { token: T });
-  assert.ok(stats.data.places >= 170);
+  assert.ok(stats.data.places.active >= 170);
 
   const body = { id: 'test-kafe', category: 'restaurants', city: 'susa', name: { AZ: 'Test Kafe', ENG: 'Test Cafe' }, desc: { AZ: 'Sınaq' }, phones: ['+994 50 000 00 00'], instagram: 'test_kafe' };
   const c = await call('POST', '/api/admin/places', { token: T, body });

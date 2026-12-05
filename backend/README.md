@@ -46,6 +46,8 @@ src/config.js             .env oxuyur
 src/db.js                 SQLite sxemi
 src/auth.js               parol (scrypt), JWT, middleware
 src/google.js             Google ID token yoxlaması
+src/routes/admin/         admin panel API-si (stats, users, subscriptions, places, uploads, sos, support, audit)
+docs/ADMIN_API.md         admin API sənədi
 src/places.js             məkan modeli, validasiya, axtarış
 src/routes/               places, auth, sos, subscriptions, ai, support, admin
 src/services/routePlanner.js   Sİ marşrut məntiqi
@@ -69,7 +71,7 @@ test/                     API testləri
 | Abunəlik | `GET /api/plans`, `POST /api/subscription`, `GET/DELETE /api/subscription` |
 | Sİ marşrut | `POST /api/ai/route`, `GET /api/ai/routes` |
 | Kömək mərkəzi (çat) | `GET/POST /api/support/messages` |
-| Admin | `/api/admin/*` (məkan CRUD, SOS qeydləri, çat cavabları, statistika) |
+| Admin panel | `/api/admin/*`: statistika, istifadəçilər, abunəliklər, məkanlar, şəkil yükləmə, SOS, dəstək, jurnal. **Ətraflı: [docs/ADMIN_API.md](docs/ADMIN_API.md)** |
 
 Cavab formatı: uğurda JSON, xətada `{ "error": { "code", "message" } }`. Autentifikasiya: `Authorization: Bearer <token>`.
 Mobil tətbiq üçün `?lang=ENG` verilərsə `name/short/desc` tək mətn kimi qayıdır.
